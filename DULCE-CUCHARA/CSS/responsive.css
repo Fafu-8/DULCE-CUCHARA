@@ -66,3 +66,24 @@
         font-size: 28px;
     }
 }
+
+/* AJUSTES GENERALES PARA PANTALLAS PEQUEÑAS */
+
+img {
+    max-width: 100%;
+}
+
+@media (max-width: 600px) {
+
+    button,
+    input,
+    select,
+    textarea {
+        max-width: 100%;
+    }
+
+    .hero-image img {
+        width: 100%;
+        object-fit: cover;
+    }
+}

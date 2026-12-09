@@ -4,40 +4,56 @@
    FUNCIONALIDAD DE LA PÁGINA DEL PEDIDO
 ========================================== */
 
-// Configuración de WhatsApp.
-// Más adelante colocaremos aquí el número del negocio.
-const numeroWhatsApp = "";
-
 const listaCarrito = document.getElementById("lista-carrito");
 const cantidadProductos = document.getElementById("cantidad-productos");
 const resumenCantidad = document.getElementById("resumen-cantidad");
 const subtotalPedido = document.getElementById("subtotal-pedido");
 const totalPedido = document.getElementById("total-pedido");
 const botonWhatsApp = document.getElementById("btn-whatsapp");
+const contenedorWhatsApp = document.getElementById("pedidos-whatsapp");
 
-// Formatear precios en pesos colombianos
+// Formatear precios
 function formatoPrecio(precio) {
-    return precio.toLocaleString("es-CO", {
+    return Number(precio).toLocaleString("es-CO", {
         style: "currency",
         currency: "COP",
         maximumFractionDigits: 0
     });
 }
 
-// Mostrar los productos del carrito
+// Evitar insertar texto no confiable como HTML
+function escaparHTML(valor) {
+    return String(valor ?? "").replace(/[&<>"']/g, caracter => {
+        const entidades = {
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;"
+        };
+
+        return entidades[caracter];
+    });
+}
+
+// Mostrar productos del carrito
 function mostrarCarrito() {
 
     const carrito = obtenerCarrito();
 
     const productosCarrito = carrito.map(item => {
-        const producto = productos.find(p => p.id === item.id);
+
+        const producto = productos.find(
+            p => Number(p.id) === Number(item.id)
+        );
 
         if (!producto) return null;
 
         return {
             ...producto,
-            cantidad: item.cantidad
+            cantidad: Number(item.cantidad)
         };
+
     }).filter(Boolean);
 
     const totalUnidades = productosCarrito.reduce(
@@ -67,6 +83,7 @@ function mostrarCarrito() {
         totalPedido.textContent = formatoPrecio(0);
         botonWhatsApp.disabled = true;
         botonWhatsApp.style.opacity = "0.5";
+        contenedorWhatsApp.innerHTML = "";
 
         return;
     }
@@ -75,17 +92,19 @@ function mostrarCarrito() {
     botonWhatsApp.style.opacity = "1";
 
     listaCarrito.innerHTML = productosCarrito.map(producto => `
+
         <article class="producto-carrito">
 
             <img
-                src="${producto.imagen}"
-                alt="${producto.nombre}"
+                src="${escaparHTML(producto.imagen)}"
+                alt="${escaparHTML(producto.nombre)}"
             >
 
             <div class="producto-carrito-info">
-                <h3>${producto.nombre}</h3>
 
-                <p>${producto.tamano}</p>
+                <h3>${escaparHTML(producto.nombre)}</h3>
+
+                <p>${escaparHTML(producto.tamano)}</p>
 
                 <span class="producto-carrito-precio">
                     ${formatoPrecio(producto.precio)}
@@ -119,6 +138,7 @@ function mostrarCarrito() {
                 >
                     Eliminar
                 </button>
+
             </div>
 
             <div class="producto-carrito-total">
@@ -126,6 +146,7 @@ function mostrarCarrito() {
             </div>
 
         </article>
+
     `).join("");
 
     const total = calcularTotal();
@@ -134,7 +155,7 @@ function mostrarCarrito() {
     totalPedido.textContent = formatoPrecio(total);
 }
 
-// Detectar los clics en los controles del carrito
+// Controles de cantidades y eliminación
 listaCarrito.addEventListener("click", function(event) {
 
     const boton = event.target.closest("button[data-accion]");
@@ -145,7 +166,9 @@ listaCarrito.addEventListener("click", function(event) {
     const accion = boton.dataset.accion;
     const carrito = obtenerCarrito();
 
-    const producto = carrito.find(item => item.id === idProducto);
+    const producto = carrito.find(
+        item => Number(item.id) === idProducto
+    );
 
     if (!producto) return;
 
@@ -161,10 +184,11 @@ listaCarrito.addEventListener("click", function(event) {
         eliminarDelCarrito(idProducto);
     }
 
+    contenedorWhatsApp.innerHTML = "";
     mostrarCarrito();
 });
 
-// Preparar y enviar el pedido por WhatsApp
+// Preparar los pedidos separados por vendedor
 botonWhatsApp.addEventListener("click", function() {
 
     const carrito = obtenerCarrito();
@@ -174,32 +198,88 @@ botonWhatsApp.addEventListener("click", function() {
         return;
     }
 
-    if (!numeroWhatsApp) {
-        alert("Primero debemos configurar el número de WhatsApp del negocio en js/pedido.js.");
+    const resultado = generarPedidosWhatsApp(carrito);
+
+    if (resultado.categoriasSinVendedor.length > 0) {
+
+        alert(
+            "No hay vendedores activos asignados a estas categorías:\n\n" +
+            resultado.categoriasSinVendedor.join(", ") +
+            "\n\nPor favor, contacta con la administración de Dulce Cuchara."
+        );
+
+        contenedorWhatsApp.innerHTML = "";
         return;
     }
 
-    let mensaje = "¡Hola! Quiero realizar el siguiente pedido en Dulce Cuchara:\n\n";
+    if (resultado.categoriasDuplicadas.length > 0) {
 
-    carrito.forEach(item => {
+        alert(
+            "Hay más de un vendedor activo asignado a estas categorías:\n\n" +
+            resultado.categoriasDuplicadas.join(", ") +
+            "\n\nLa administración debe corregir esas asignaciones."
+        );
 
-        const producto = productos.find(p => p.id === item.id);
+        contenedorWhatsApp.innerHTML = "";
+        return;
+    }
 
-        if (producto) {
-            mensaje += `• ${producto.nombre}\n`;
-            mensaje += `  Cantidad: ${item.cantidad}\n`;
-            mensaje += `  Precio: ${formatoPrecio(producto.precio * item.cantidad)}\n\n`;
-        }
+    if (resultado.grupos.length === 0) {
+        alert("No se pudieron preparar los pedidos.");
+        return;
+    }
+
+    contenedorWhatsApp.innerHTML = `
+        <h3>Pedidos preparados</h3>
+        <p>Selecciona cada vendedor para abrir su pedido por WhatsApp.</p>
+
+        ${resultado.grupos.map(grupo => {
+
+            const vendedor = escaparHTML(grupo.vendedor.nombre);
+            const enlace = crearMensajeWhatsApp(grupo);
+            const unidades = grupo.productos.reduce(
+                (total, producto) => total + producto.cantidad,
+                0
+            );
+            const total = grupo.productos.reduce(
+                (suma, producto) => suma + producto.precio * producto.cantidad,
+                0
+            );
+
+            return `
+                <article class="pedido-vendedor">
+
+                    <h4>${vendedor}</h4>
+
+                    <p>
+                        ${unidades} ${unidades === 1 ? "producto" : "productos"}
+                    </p>
+
+                    <p>
+                        Total: <strong>${formatoPrecio(total)}</strong>
+                    </p>
+
+                    <a
+                        href="${enlace}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-whatsapp"
+                    >
+                        Enviar pedido a ${vendedor}
+                    </a>
+
+                </article>
+            `;
+
+        }).join("")}
+    `;
+
+    contenedorWhatsApp.scrollIntoView({
+        behavior: "smooth",
+        block: "start"
     });
-
-    mensaje += `Total de productos: ${carrito.reduce((total, item) => total + item.cantidad, 0)}\n`;
-    mensaje += `TOTAL: ${formatoPrecio(calcularTotal())}\n\n`;
-    mensaje += "Quedo pendiente de confirmar el domicilio. ¡Gracias!";
-
-    const enlace = `https://wa.me/${numeroWhatsApp}?text=${encodeURIComponent(mensaje)}`;
-
-    window.open(enlace, "_blank");
 });
 
-// Mostrar el carrito al entrar en la página
+// Mostrar el carrito al entrar
 mostrarCarrito();
+

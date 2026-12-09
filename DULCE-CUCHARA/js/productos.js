@@ -65,7 +65,7 @@ const productos = [
         alergenos: ["Lácteos"],
         tamano: "250 ml",
         precio: 9000,
-        imagen: "https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=600",
+        imagen: "https://cdn.pixabay.com/photo/2017/03/02/20/55/rice-pudding-2112362_1280.jpg",
         disponible: true,
         destacado: false
     },
@@ -79,7 +79,7 @@ const productos = [
         alergenos: ["Lácteos"],
         tamano: "250 ml",
         precio: 9500,
-        imagen: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600",
+        imagen: "https://cdn.pixabay.com/photo/2020/05/04/21/20/creme-caramel-5130830_1280.jpg",
         disponible: true,
         destacado: false
     },
@@ -111,7 +111,7 @@ const productos = [
         alergenos: ["Lácteos"],
         tamano: "250 ml",
         precio: 11000,
-        imagen: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=600",
+        imagen: "https://cdn.pixabay.com/photo/2019/09/12/01/08/cake-4470217_1280.jpg",
         disponible: true,
         destacado: true
     },
@@ -125,7 +125,7 @@ const productos = [
         alergenos: ["Lácteos"],
         tamano: "250 ml",
         precio: 11000,
-        imagen: "https://images.unsplash.com/photo-1490474418585-ba9bad8fd0ea?w=600",
+        imagen: "https://cdn.pixabay.com/photo/2020/06/10/07/08/mango-5281462_1280.jpg",
         disponible: true,
         destacado: false
     },
@@ -139,7 +139,7 @@ const productos = [
         alergenos: ["Lácteos"],
         tamano: "250 ml",
         precio: 12000,
-        imagen: "https://images.unsplash.com/photo-1464965911861-746a04b4bca6?w=600",
+        imagen: "https://cdn.pixabay.com/photo/2018/04/09/18/20/strawberry-3304967_1280.jpg",
         disponible: true,
         destacado: true
     },

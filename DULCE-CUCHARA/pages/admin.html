@@ -5,32 +5,218 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Panel administrativo | Dulce Cuchara</title>
+
     <link rel="stylesheet" href="../css/styles.css">
     <link rel="stylesheet" href="../css/admin.css">
 </head>
 <body>
+
     <main class="admin-container">
         <div class="admin-card">
-            <h1>Panel administrativo</h1>
-            <p>Gestión del catálogo de Dulce Cuchara.</p>
+
+            <header class="admin-header">
+                <div>
+                    <h1>Panel administrativo</h1>
+                    <p>Gestión del catálogo de Dulce Cuchara.</p>
+                </div>
+
+                <button type="button" id="btn-cerrar-sesion"
+                    class="admin-button btn-salir">
+                    Cerrar sesión
+                </button>
+            </header>
+
+            <section class="admin-resumen">
+                <div class="resumen-card">
+                    <h3>Total de productos</h3>
+                    <p id="total-productos">0</p>
+                </div>
+
+                <div class="resumen-card">
+                    <h3>Disponibles</h3>
+                    <p id="productos-disponibles">0</p>
+                </div>
+            </section>
+
+            <h2 id="titulo-formulario">Registrar nuevo postre</h2>
 
             <form id="producto-form" class="admin-form">
-                <input type="text" id="nombre-producto"
-                    placeholder="Nombre del postre">
 
-                <input type="number" id="precio-producto"
-                    placeholder="Precio">
+                <input type="hidden" id="id-producto">
 
-                <button type="submit" class="admin-button">
-                    Guardar producto
-                </button>
+                <div class="form-grupo">
+                    <label for="nombre-producto">Nombre del postre</label>
+                    <input type="text" id="nombre-producto"
+                        placeholder="Ej. Cheesecake de frutos rojos" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="categoria-producto">Categoría</label>
+                    <select id="categoria-producto" required>
+                        <option value="">Selecciona una categoría</option>
+                        <option value="clasicos">Clásicos</option>
+                        <option value="tradicionales">Tradicionales</option>
+                        <option value="frutales">Frutales</option>
+                        <option value="especiales">Especiales</option>
+                    </select>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="precio-producto">Precio (COP)</label>
+                    <input type="number" id="precio-producto"
+                        min="1" placeholder="12000" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="descripcion-producto">Descripción</label>
+                    <textarea id="descripcion-producto"
+                        placeholder="Describe el postre..." required></textarea>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="ingredientes-producto">Ingredientes</label>
+                    <input type="text" id="ingredientes-producto"
+                        placeholder="Leche, azúcar, galletas..." required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="alergenos-producto">Alérgenos</label>
+                    <input type="text" id="alergenos-producto"
+                        placeholder="Leche, gluten, huevo...">
+                </div>
+
+                <div class="form-grupo">
+                    <label for="tamano-producto">Presentación</label>
+                    <input type="text" id="tamano-producto"
+                        placeholder="Vaso de 250 ml" required>
+                </div>
+
+                <div class="form-grupo">
+                    <label for="imagen-producto">URL de la imagen</label>
+                    <input type="url" id="imagen-producto"
+                        placeholder="https://..." required>
+                </div>
+
+                <div class="form-grupo">
+                    <label>
+                        <input type="checkbox" id="disponible-producto" checked>
+                        Producto disponible
+                    </label>
+                </div>
+
+                <div class="admin-acciones">
+                    <button type="submit" class="admin-button">
+                        Guardar producto
+                    </button>
+
+                    <button type="button" id="btn-cancelar-edicion"
+                        class="admin-button btn-cancelar" hidden>
+                        Cancelar edición
+                    </button>
+                </div>
+
             </form>
 
+            <h2>Productos registrados</h2>
+
             <div id="lista-admin-productos"></div>
+
+
+             <!-- GESTIÓN DE CONTACTOS DE WHATSAPP -->
+
+            <section class="contactos-admin">
+
+                <h2>Gestión de contactos de WhatsApp</h2>
+
+                <p>
+                    Registra los vendedores y asigna las categorías
+                    que atenderá cada uno.
+                </p>
+
+                <form id="contacto-form" class="admin-form">
+
+                    <input type="hidden" id="id-contacto">
+
+                    <div class="form-grupo">
+                        <label for="nombre-contacto">Nombre del vendedor</label>
+                        <input type="text" id="nombre-contacto"
+                            placeholder="Ej. Vendedor principal" required>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label for="numero-contacto">Número de WhatsApp</label>
+                        <input type="tel" id="numero-contacto"
+                            placeholder="573001234567"
+                            maxlength="15" required>
+                        <small>Incluye el indicativo del país, sin + ni espacios.</small>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label>Categorías que atenderá</label>
+
+                        <label>
+                            <input type="checkbox" name="categorias-contacto"
+                                value="clasicos">
+                            Clásicos
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="categorias-contacto"
+                                value="tradicionales">
+                            Tradicionales
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="categorias-contacto"
+                                value="frutales">
+                            Frutales
+                        </label>
+
+                        <label>
+                            <input type="checkbox" name="categorias-contacto"
+                                value="especiales">
+                            Especiales
+                        </label>
+                    </div>
+
+                    <div class="form-grupo">
+                        <label>
+                            <input type="checkbox" id="activo-contacto" checked>
+                            Contacto activo
+                        </label>
+                    </div>
+
+                    <div class="admin-acciones">
+                        <button type="submit" class="admin-button"
+                            id="btn-guardar-contacto">
+                            Guardar contacto
+                        </button>
+
+                        <button type="button" id="btn-cancelar-contacto"
+                            class="admin-button btn-cancelar" hidden>
+                            Cancelar edición
+                        </button>
+                    </div>
+
+                </form>
+
+                <h3>Contactos registrados</h3>
+
+                <div id="lista-contactos"></div>
+
+            </section>
+
+
+            
+
         </div>
     </main>
 
     <script src="../js/productos.js"></script>
+    <script src="../js/almacenamiento.js"></script>
     <script src="../js/admin.js"></script>
+    <script src="../js/contactos-admin.js"></script>
+
 </body>
 </html>
+

@@ -65,15 +65,26 @@ function cargarDestacados() {
     contenedor.innerHTML = destacados.map(producto => `
         <article class="product-card">
 
-            <img
-                src="${producto.imagen}"
-                alt="${producto.nombre}"
-                loading="lazy"
-            >
+            <a href="pages/detalle.html?id=${encodeURIComponent(producto.id)}"
+               class="product-link"
+               aria-label="Ver detalles de ${producto.nombre}">
+
+                <img
+                    src="${producto.imagen}"
+                    alt="${producto.nombre}"
+                    loading="lazy"
+                >
+
+            </a>
 
             <div class="product-info">
 
-                <h3>${producto.nombre}</h3>
+                <a href="pages/detalle.html?id=${encodeURIComponent(producto.id)}"
+                   class="product-link">
+
+                    <h3>${producto.nombre}</h3>
+
+                </a>
 
                 <p>${producto.descripcion}</p>
 
@@ -90,6 +101,7 @@ function cargarDestacados() {
         </article>
     `).join("");
 }
+
 
 // Inicializar página
 document.addEventListener("DOMContentLoaded", () => {
