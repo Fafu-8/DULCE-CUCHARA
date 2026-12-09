@@ -4,6 +4,11 @@
 
 El proyecto cuenta con una interfaz adaptable a diferentes dispositivos y un panel administrativo para gestionar los productos y los contactos encargados de atender los pedidos.
 
+## Credenciales de Login Admin
+
+- o	Correo: admin@dulcecuchara.com
+- o	Contraseña: Dulce123
+
 ## Tecnologías utilizadas
 
 - **HTML5:** estructura de las páginas.
